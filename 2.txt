@@ -1,0 +1,135 @@
+XAML
+
+<Window x:Class="WpfApp3.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:WpfApp3"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="400">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Настройки генерации:" FontWeight="Bold" Margin="0,0,0,10"/>
+
+            <UniformGrid Columns="2">
+                <TextBlock Text="Количество паролей:"/>
+                <TextBox Name="inputCount" Text="5"/>
+
+                <TextBlock Text="Общая длина:"/>
+                <TextBox Name="inputLen" Text="10"/>
+
+                <TextBlock Text="Заглавные буквы:"/>
+                <TextBox Name="inputUpper" Text="2"/>
+
+                <TextBlock Text="Строчные буквы:"/>
+                <TextBox Name="inputLower" Text="2"/>
+
+                <TextBlock Text="Спецсимволы:"/>
+                <TextBox Name="inputSpec" Text="2"/>
+
+                <TextBlock Text="Цифры:"/>
+                <TextBox Name="inputDigits" Text="2"/>
+            </UniformGrid>
+
+            <Button Content="Сгенерировать" Click="BtnGenerate_Click" Margin="0,15,0,10" Height="30"/>
+        </StackPanel>
+
+        <TextBox Grid.Row="1" Name="txtResult" IsReadOnly="True" 
+                 VerticalScrollBarVisibility="Auto" AcceptsReturn="True" 
+                 Background="#F0F0F0" Padding="5"/>
+    </Grid>
+</Window>
+
+
+XAML.CS
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+namespace WpfApp3
+{
+    /// <summary>
+    /// Логика взаимодействия для MainWindow.xaml
+    /// </summary>
+    public partial class MainWindow : Window
+    {
+        // 1. Тот же Random на уровне класса
+        static Random rnd = new Random();
+
+        public MainWindow()
+        {
+            InitializeComponent();
+        }
+
+        private void BtnGenerate_Click(object sender, RoutedEventArgs e)
+        {
+            txtResult.Clear();
+
+            // 2. ЗАЩИТА ОТ ДУРАКА: Пробуем считать все поля
+            if (!int.TryParse(inputCount.Text, out int count) ||
+                !int.TryParse(inputLen.Text, out int len) ||
+                !int.TryParse(inputUpper.Text, out int upper) ||
+                !int.TryParse(inputLower.Text, out int lower) ||
+                !int.TryParse(inputSpec.Text, out int spec) ||
+                !int.TryParse(inputDigits.Text, out int digits))
+            {
+                MessageBox.Show("Ошибка! Введите целые числа во все поля.");
+                return;
+            }
+
+            // 3. ПРОВЕРКА ДЛИНЫ: Та же логика, что и в консоли
+            int minNeeded = upper + lower + spec + digits;
+            if (minNeeded > len)
+            {
+                len = minNeeded;
+                MessageBox.Show($"Длина увеличена до {len}, чтобы вместить все символы.");
+                inputLen.Text = len.ToString(); // Обновляем число в окошке для красоты
+            }
+
+            // 4. ГЕНЕРАЦИЯ
+            for (int i = 0; i < count; i++)
+            {
+                txtResult.AppendText(Generate(len, upper, lower, spec, digits) + Environment.NewLine);
+            }
+        }
+
+        // 5. ТОТ ЖЕ МЕТОД, ЧТО И В КОНСОЛИ (один в один)
+        static string Generate(int len, int upper, int lower, int spec, int digits)
+        {
+            string upChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            string lowChars = "abcdefghijklmnopqrstuvwxyz";
+            string symChars = "@#$%^&*()-";
+            string numChars = "0123456789";
+
+            string res = "";
+
+            for (int i = 0; i < upper; i++) res += upChars[rnd.Next(upChars.Length)];
+            for (int i = 0; i < lower; i++) res += lowChars[rnd.Next(lowChars.Length)];
+            for (int i = 0; i < spec; i++) res += symChars[rnd.Next(symChars.Length)];
+            for (int i = 0; i < digits; i++) res += numChars[rnd.Next(numChars.Length)];
+
+            int left = len - res.Length;
+            for (int i = 0; i < left; i++) res += lowChars[rnd.Next(lowChars.Length)];
+
+            return new string(res.OrderBy(x => rnd.Next()).ToArray());
+        }
+    }
+}

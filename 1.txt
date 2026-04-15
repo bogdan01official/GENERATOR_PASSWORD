@@ -1,0 +1,55 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace ConsoleApp4
+{
+    internal class Program
+    {
+        static Random rnd = new Random();
+
+        static void Main()
+        {
+            Console.Write("Сколько паролей сгенерировать: ");
+            int count = int.Parse(Console.ReadLine());
+
+            Console.Write("Общая длина пароля: ");
+            int len = int.Parse(Console.ReadLine());
+
+            Console.Write("Количество спецсимволов: ");
+            int spec = int.Parse(Console.ReadLine());
+
+            Console.Write("Количество цифр: ");
+            int digits = int.Parse(Console.ReadLine());
+
+            Console.WriteLine("\nВаши пароли:");
+            for (int i = 0; i < count; i++)
+            {
+                Console.WriteLine(Generate(len, spec, digits));
+            }
+
+            Console.ReadLine(); // Чтобы консоль не закрылась
+        }
+
+        static string Generate(int len, int spec, int digits)
+        {
+            string letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            string symbols = "!@#$%^&*()";
+            string nums = "0123456789";
+
+            string res = "";
+
+            for (int i = 0; i < spec; i++) res += symbols[rnd.Next(symbols.Length)];
+            for (int i = 0; i < digits; i++) res += nums[rnd.Next(nums.Length)];
+
+            // Считаем, сколько осталось пустых мест, и добиваем буквами
+            int left = len - res.Length;
+            for (int i = 0; i < left; i++) res += letters[rnd.Next(letters.Length)];
+
+            // Магическая строчка для перемешивания
+            return new string(res.OrderBy(x => rnd.Next()).ToArray());
+        }
+    }
+}
